@@ -1,0 +1,27 @@
+name: supabase-keepalive
+
+on:
+  schedule:
+    - cron: "5 12 * * *"
+    - cron: "5 21 * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+
+    steps:
+      - name: Ping Supabase RPC
+        shell: bash
+        run: |
+          set -e
+          URL="${SUPABASE_URL%/}"
+          curl -sS -X POST "${URL}/rest/v1/rpc/ping" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            -H "Content-Type: application/json" \
+            -d '{}'
